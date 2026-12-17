@@ -1,59 +1,70 @@
 """
-문제 6. 최대 힙 (MaxHeap)
+문제 6. 이진 트리 만들기와 순회 (from_array, preorder, inorder, postorder, level_order)
 
-리스트 하나로 최대 힙을 구현합니다. (교재 3.5) heapq 는 쓰지 않습니다.
+노드 class Node 는 써 두었습니다. 다섯 함수를 작성하세요. (교재 3.2, 3.3)
 
-    | 메서드    | 하는 일                                         | 사전조건        |
-    | --------- | ----------------------------------------------- | --------------- |
-    | push(x)   | x 를 넣음                                       | 없음            |
-    | pop()     | 가장 큰 값을 꺼내 돌려줌                        | 비어 있지 않음  |
-    | peek()    | 가장 큰 값을 돌려줌 (힙은 바뀌지 않음)          | 비어 있지 않음  |
-    | len(h)    | 원소의 개수                                     | 없음            |
+(1) from_array(T)
+    배열 표현 T 로 연결된 트리를 만들고 루트 Node 를 돌려줍니다.
+    - 루트는 0번, i번 노드의 왼쪽 자식은 2i+1번, 오른쪽 자식은 2i+2번입니다.
+    - None 인 칸이나 T 의 길이를 넘는 칸은 노드가 없는 자리입니다.
+    - T 가 비었거나 T[0] 이 None 이면 None 을 돌려줍니다.
 
-    - 원소는 self.a 에 담습니다. 0번이 루트이고, i번의 자식은 2i+1, 2i+2, 부모는 (i-1)//2.
-    - 사전조건을 어기면 IndexError 를 일으킵니다.
-    - push 와 pop 은 O(log n) 이어야 합니다. 정렬하거나 max() 로 찾으면 안 됩니다.
+(2) preorder(root), inorder(root), postorder(root)
+    전위(루트 -> 왼 -> 오), 중위(왼 -> 루트 -> 오), 후위(왼 -> 오 -> 루트) 순서로
+    방문한 key 를 리스트로 돌려줍니다. 재귀로 씁니다.
 
-push (위로 올리기)
-    맨 끝에 붙이고, 부모보다 크면 부모와 교환하며 올라갑니다.
-    루트에 닿거나 부모가 크거나 같으면 멈춥니다.
-pop (아래로 내리기)
-    루트를 꺼내 두고, 맨 끝 원소를 루트로 옮깁니다. 그다음 두 자식 중 큰 쪽보다
-    작으면 그 자식과 교환하며 내려갑니다. 자식이 없거나 자식보다 크거나 같으면 멈춥니다.
-    (두 자식이 같으면 왼쪽과 교환합니다.)
+(3) level_order(root)
+    위층부터, 같은 층에서는 왼쪽부터 방문한 key 의 리스트를 돌려줍니다.
+    큐(collections.deque)를 씁니다.
 
-예시 (11주차 모의고사 3-(1)과 같습니다)
-    h = MaxHeap()
-    h.a = [50, 32, 45, 12, 28, 40, 9]     # 이미 최대 힙인 상태에서 시작
-    h.push(48)
-    h.a      -> [50, 48, 45, 32, 28, 40, 9, 12]
-    h.pop()  -> 50
-    h.a      -> [48, 32, 45, 12, 28, 40, 9]
+    빈 트리(root 가 None)이면 네 순회 모두 [] 입니다.
 
-    h = MaxHeap()
-    for x in [5, 3, 8, 1, 2]: h.push(x)
-    [h.pop() for _ in range(5)]   -> [8, 5, 3, 2, 1]
+예시 (교재 3.3의 트리)
+    root = from_array(["A", "B", "C", "D", "E", "F"])
+    preorder(root)      -> ["A", "B", "D", "E", "C", "F"]
+    inorder(root)       -> ["D", "B", "E", "A", "F", "C"]
+    postorder(root)     -> ["D", "E", "B", "F", "C", "A"]
+    level_order(root)   -> ["A", "B", "C", "D", "E", "F"]
 
-힌트
-    - pop 에서 원소가 하나뿐이면 그냥 꺼내고 끝입니다. 맨 끝 원소는 self.a.pop() 으로
-      떼어 내면 O(1) 입니다.
-    - 내려갈 때 "큰 자식 찾기": 왼쪽 l = 2i+1 이 len 보다 작으면 일단 l, 오른쪽 r 이
-      있고 더 크면 r.
+    (11주차 모의고사 2번의 트리)
+    root = from_array(["A", "B", "C", "D", "E", None, "F", None, None, "G"])
+    root.right.left     -> None            # 5번 칸이 None
+    root.left.right.left.key   -> "G"      # 9번 = 4번(E)의 왼쪽 자식
+    inorder(root)       -> ["D", "B", "G", "E", "A", "C", "F"]
+
+생각하는 법
+    - from_array 는 "i번 칸으로 노드를 만드는 함수" build(i) 를 안에 하나 두면 쉽습니다.
+      build(i) 는 칸이 없으면 None, 있으면 Node 를 만들고 left = build(2i+1),
+      right = build(2i+2) 로 채웁니다.
+    - 순회 세 가지는 "자기 key 를 언제 넣느냐" 만 다릅니다.
+    - 레벨 순회: 루트를 큐에 넣고, 하나 꺼낼 때마다 그 노드의 왼쪽, 오른쪽 자식을
+      (있으면) 큐에 넣습니다. 큐가 빌 때까지 반복합니다.
 """
+from collections import deque
 
 
-class MaxHeap:
-    def __init__(self):
-        self.a = []
+class Node:
+    def __init__(self, key, left=None, right=None):
+        self.key = key
+        self.left = left
+        self.right = right
 
-    def push(self, x):
-        raise NotImplementedError
 
-    def pop(self):
-        raise NotImplementedError
+def from_array(T: list):
+    raise NotImplementedError
 
-    def peek(self):
-        raise NotImplementedError
 
-    def __len__(self) -> int:
-        raise NotImplementedError
+def preorder(root) -> list:
+    raise NotImplementedError
+
+
+def inorder(root) -> list:
+    raise NotImplementedError
+
+
+def postorder(root) -> list:
+    raise NotImplementedError
+
+
+def level_order(root) -> list:
+    raise NotImplementedError

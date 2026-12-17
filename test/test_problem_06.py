@@ -1,92 +1,58 @@
-import ast
-import inspect
 import random
 
-import pytest
-
-import problem_06
-from problem_06 import MaxHeap
+from problem_06 import Node, from_array, inorder, level_order, postorder, preorder
 
 
-def _is_heap(a):
-    return all(a[(i - 1) // 2] >= a[i] for i in range(1, len(a)))
+def _count(n):
+    return 0 if n is None else 1 + _count(n.left) + _count(n.right)
 
 
-def test_heapq와_정렬을_쓰지_않는다():
-    tree = ast.parse(inspect.getsource(problem_06))
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
-            assert False, "import 없이 직접 만드세요 (heapq 금지)"
-        if isinstance(node, ast.Call):
-            f = node.func
-            assert not (isinstance(f, ast.Name) and f.id in ("sorted", "max")), f"{f.id}()를 쓰지 말고 위로 올리기 / 아래로 내리기로 만드세요"
-            assert not (isinstance(f, ast.Attribute) and f.attr == "sort"), ".sort()를 쓰지 마세요"
+def test_from_array_모양():
+    root = from_array(["A", "B", "C", "D", "E", None, "F", None, None, "G"])
+    assert isinstance(root, Node) and root.key == "A"
+    assert root.left.key == "B" and root.right.key == "C"
+    assert root.right.left is None, "None 칸은 노드가 없는 자리입니다"
+    assert root.right.right.key == "F"
+    assert root.left.right.left.key == "G", "9번 칸은 4번(E)의 왼쪽 자식입니다"
+    assert root.left.right.right is None, "10번 칸은 T의 길이를 넘으므로 노드가 없습니다"
+    assert _count(root) == 7
 
 
-def test_모의고사_예시():
-    h = MaxHeap()
-    h.a = [50, 32, 45, 12, 28, 40, 9]
-    h.push(48)
-    assert h.a == [50, 48, 45, 32, 28, 40, 9, 12]
-    assert h.pop() == 50
-    assert h.a == [48, 32, 45, 12, 28, 40, 9]
+def test_빈_트리():
+    assert from_array([]) is None
+    assert from_array([None, "X"]) is None
+    for f in (preorder, inorder, postorder, level_order):
+        assert f(None) == []
 
 
 def test_교재_예시():
-    h = MaxHeap()
-    h.a = [20, 15, 19, 4, 13, 11, 17]
-    h.push(23)
-    assert h.a == [23, 20, 19, 15, 13, 11, 17, 4]
-    assert h.pop() == 23
-    assert h.a == [20, 15, 19, 4, 13, 11, 17]
+    root = from_array(["A", "B", "C", "D", "E", "F"])
+    assert preorder(root) == ["A", "B", "D", "E", "C", "F"]
+    assert inorder(root) == ["D", "B", "E", "A", "F", "C"]
+    assert postorder(root) == ["D", "E", "B", "F", "C", "A"]
+    assert level_order(root) == ["A", "B", "C", "D", "E", "F"]
 
 
-def test_꺼내면_큰_순서():
-    h = MaxHeap()
-    for x in [5, 3, 8, 1, 2]:
-        h.push(x)
-    assert len(h) == 5
-    assert h.peek() == 8
-    assert len(h) == 5, "peek은 꺼내지 않습니다"
-    assert [h.pop() for _ in range(5)] == [8, 5, 3, 2, 1]
-    assert len(h) == 0
+def test_모의고사_트리():
+    root = from_array(["A", "B", "C", "D", "E", None, "F", None, None, "G"])
+    assert preorder(root) == ["A", "B", "D", "E", "G", "C", "F"]
+    assert inorder(root) == ["D", "B", "G", "E", "A", "C", "F"]
+    assert postorder(root) == ["D", "G", "E", "B", "F", "C", "A"]
+    assert level_order(root) == ["A", "B", "C", "D", "E", "F", "G"]
 
 
-def test_빈_힙():
-    h = MaxHeap()
-    with pytest.raises(IndexError):
-        h.pop()
-    with pytest.raises(IndexError):
-        h.peek()
-    h.push(1)
-    assert h.pop() == 1
-    with pytest.raises(IndexError):
-        h.pop()
+def test_직접_만든_트리도_순회한다():
+    root = Node(1, Node(2, None, Node(4)), Node(3, Node(5)))
+    assert preorder(root) == [1, 2, 4, 3, 5]
+    assert inorder(root) == [2, 4, 1, 5, 3]
+    assert postorder(root) == [4, 2, 5, 3, 1]
+    assert level_order(root) == [1, 2, 3, 4, 5]
 
 
-def test_무작위():
-    rng = random.Random(116)
-    h = MaxHeap()
-    model = []
-    for _ in range(2000):
-        if model and rng.random() < 0.4:
-            m = max(model)
-            model.remove(m)
-            assert h.pop() == m
-        else:
-            x = rng.randint(-50, 50)
-            h.push(x)
-            model.append(x)
-        assert _is_heap(h.a), f"힙 규칙이 깨졌습니다: {h.a[:15]} ..."
-        assert len(h) == len(model)
-
-
-@pytest.mark.timeout(10)
-def test_십만_개():
-    rng = random.Random(117)
-    xs = [rng.randint(0, 10**9) for _ in range(100_000)]
-    h = MaxHeap()
-    for x in xs:
-        h.push(x)
-    out = [h.pop() for _ in range(len(xs))]
-    assert out == sorted(xs, reverse=True)
+def test_완전_이진_트리는_레벨_순회가_배열_순서():
+    rng = random.Random(113)
+    for n in range(1, 40):
+        T = [rng.randint(0, 99) for _ in range(n)]
+        root = from_array(T)
+        assert level_order(root) == T
+        assert len(preorder(root)) == len(inorder(root)) == len(postorder(root)) == n

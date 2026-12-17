@@ -1,41 +1,66 @@
 """
-문제 3. 라운드 로빈 스케줄링 (round_robin)
+문제 3. 원형 큐 (CircularQueue)
 
-9주차에 배운 라운드 로빈(RR)을 큐로 흉내 냅니다.
-작업 목록 jobs 는 (이름, 필요한 시간) 튜플의 리스트이고, 모두 시각 0에 이 순서로
-대기열에 들어와 있습니다. 한 번에 최대 quantum 만큼만 실행하고, 다 못 끝낸 작업은
-대기열의 맨 뒤로 다시 들어갑니다.
+크기가 정해진 리스트 하나로 큐 ADT 를 구현합니다. (교재 2.2)
 
-각 작업이 "끝난 순서대로" (이름, 끝난 시각) 을 담은 리스트를 돌려주는 함수
-round_robin(jobs, quantum)을 작성하세요.
+    | 연산        | 하는 일                                   | 사전조건        |
+    | ----------- | ----------------------------------------- | --------------- |
+    | enqueue(e)  | e 를 맨 뒤에 추가                         | 가득 차지 않음  |
+    | dequeue()   | 맨 앞 원소를 제거하고 돌려줌              | 비어 있지 않음  |
+    | front()     | 맨 앞 원소를 돌려줌 (큐는 바뀌지 않음)    | 비어 있지 않음  |
+    | is_empty()  | 비었으면 True                             | 없음            |
+    | is_full()   | 가득 찼으면 True                          | 없음            |
+    | len(q)      | 원소의 개수                               | 없음            |
 
-    - 작업을 바꾸는 데 드는 시간은 없다고 봅니다.
-    - 필요한 시간과 quantum 은 1 이상의 정수입니다.
-    - jobs 는 바꾸지 않습니다.
-    - 큐는 collections.deque 를 씁니다. (append 로 넣고 popleft 로 꺼냄)
-      리스트의 pop(0) 은 O(n) 이라 쓰지 않습니다. 테스트가 확인합니다.
+    - 사전조건을 어기면 IndexError 를 일으킵니다.
+    - __init__ 은 이미 써 두었습니다. 이 세 변수만으로 구현합니다.
+        self.a     길이가 capacity 로 고정된 리스트. 빈칸은 None
+        self.head  맨 앞 원소가 있는 칸의 번호
+        self.size  들어 있는 원소의 개수
+    - self.a 의 길이는 절대 바뀌지 않아야 합니다. append, pop, insert, del 을
+      self.a 에 쓰지 않습니다. (테스트가 확인합니다)
+    - dequeue 한 칸은 None 으로 비웁니다.
 
-예시
-    round_robin([("A", 5), ("B", 2), ("C", 4)], 2)
-        -> [("B", 4), ("C", 10), ("A", 11)]
+예시 (11주차 모의고사 1-(3)과 같습니다)
+    q = CircularQueue(5)
+    for x in [1, 2, 3, 4]: q.enqueue(x)
+    q.a                 -> [1, 2, 3, 4, None]
+    q.dequeue(), q.dequeue(), q.dequeue()   -> 1, 2, 3
+    q.a                 -> [None, None, None, 4, None]      head = 3, size = 1
+    for x in [5, 6, 7]: q.enqueue(x)
+    q.a                 -> [6, 7, None, 4, 5]               head = 3, size = 4
+    q.front()           -> 4
+    q.enqueue(8); q.is_full()   -> True
+    q.enqueue(9)        -> IndexError
 
-        시각  0~2  A 실행 (남은 3)  -> A 를 맨 뒤로      대기열: B C A
-        시각  2~4  B 실행 (남은 0)  -> B 끝, 시각 4       대기열: C A
-        시각  4~6  C 실행 (남은 2)  -> C 를 맨 뒤로      대기열: A C
-        시각  6~8  A 실행 (남은 1)                        대기열: C A
-        시각 8~10  C 실행 (남은 0)  -> C 끝, 시각 10      대기열: A
-        시각 10~11 A 실행 (남은 0)  -> A 끝, 시각 11 (quantum 보다 적게 남으면 남은 만큼만)
-
-    round_robin([("A", 5), ("B", 2), ("C", 4)], 10)
-        -> [("A", 5), ("B", 7), ("C", 11)]         # quantum 이 크면 FCFS 와 같아짐
-    round_robin([], 3)   -> []
-
-힌트
-    - 대기열에는 [이름, 남은 시간] 을 넣어 두고, 꺼낼 때마다 min(남은 시간, quantum) 만큼
-      실행합니다. 지금 시각을 변수 하나로 들고 다닙니다.
-    - from collections import deque
+생각하는 법
+    맨 뒤 다음 빈칸은 (head + size) % capacity 번 칸입니다.
+    꺼낸 뒤 head 는 (head + 1) % capacity 로 한 칸 나아갑니다.
+    끝 칸 다음은 다시 0번 칸이라서 "원형" 입니다. 앞에서 빼도 아무것도 밀지 않으므로
+    enqueue, dequeue 가 모두 O(1) 입니다.
 """
 
 
-def round_robin(jobs: list, quantum: int) -> list:
-    raise NotImplementedError
+class CircularQueue:
+    def __init__(self, capacity: int):
+        self.a = [None] * capacity
+        self.head = 0
+        self.size = 0
+
+    def enqueue(self, e):
+        raise NotImplementedError
+
+    def dequeue(self):
+        raise NotImplementedError
+
+    def front(self):
+        raise NotImplementedError
+
+    def is_empty(self) -> bool:
+        raise NotImplementedError
+
+    def is_full(self) -> bool:
+        raise NotImplementedError
+
+    def __len__(self) -> int:
+        raise NotImplementedError

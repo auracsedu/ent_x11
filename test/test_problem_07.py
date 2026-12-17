@@ -1,104 +1,98 @@
+import ast
+import inspect
 import random
-from collections import deque
 
-from problem_07 import bfs_dist, build_graph, count_components, dfs
+import pytest
 
-EDGES = [(1, 4), (1, 2), (2, 5), (4, 3), (4, 5), (3, 6), (5, 6)]
-
-
-def _ref_graph(n, edges):
-    g = {v: set() for v in range(1, n + 1)}
-    for u, v in edges:
-        g[u].add(v)
-        g[v].add(u)
-    return {v: sorted(s) for v, s in g.items()}
+import problem_07
+from problem_07 import BST
 
 
-def _ref_dfs(g, s):
-    seen, order, st = set(), [], [s]
-    while st:
-        v = st.pop()
-        if v in seen:
-            continue
-        seen.add(v)
-        order.append(v)
-        for w in reversed(g[v]):
-            if w not in seen:
-                st.append(w)
-    return order
+def _build(keys):
+    t = BST()
+    for k in keys:
+        t.insert(k)
+    return t
 
 
-def _ref_bfs(g, s):
-    d = {s: 0}
-    q = deque([s])
-    while q:
-        v = q.popleft()
-        for w in g[v]:
-            if w not in d:
-                d[w] = d[v] + 1
-                q.append(w)
-    return d
+def _check_bst(node, lo=None, hi=None):
+    if node is None:
+        return
+    assert (lo is None or lo < node.key) and (hi is None or node.key < hi), f"{node.key} 자리가 BST 규칙을 어깁니다"
+    _check_bst(node.left, lo, node.key)
+    _check_bst(node.right, node.key, hi)
 
 
-def _rand_edges(rng, n, m):
-    edges = set()
-    while len(edges) < m:
-        u, v = rng.randint(1, n), rng.randint(1, n)
-        if u != v and (v, u) not in edges:
-            edges.add((u, v))
-    return list(edges)
-
-
-def test_인접_리스트():
-    assert build_graph(6, EDGES) == {1: [2, 4], 2: [1, 5], 3: [4, 6], 4: [1, 3, 5], 5: [2, 4, 6], 6: [3, 5]}
-    assert build_graph(5, [(1, 2), (4, 5)]) == {1: [2], 2: [1], 3: [], 4: [5], 5: [4]}
-    assert build_graph(1, []) == {1: []}
+def test_정렬_함수를_쓰지_않는다():
+    tree = ast.parse(inspect.getsource(problem_07))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            f = node.func
+            assert not (isinstance(f, ast.Name) and f.id == "sorted"), "inorder는 sorted() 없이 중위 순회로 만드세요"
+            assert not (isinstance(f, ast.Attribute) and f.attr == "sort"), "inorder는 .sort() 없이 중위 순회로 만드세요"
 
 
 def test_모의고사_예시():
-    g = build_graph(6, EDGES)
-    assert dfs(g, 1) == [1, 2, 5, 4, 3, 6]
-    assert bfs_dist(g, 1) == {1: 0, 2: 1, 4: 1, 5: 2, 3: 2, 6: 3}
-    assert count_components(g) == 1
+    t = _build([50, 30, 70, 20, 40, 60, 80, 35, 45])
+    r = t.root
+    assert (r.key, r.left.key, r.right.key) == (50, 30, 70)
+    assert (r.left.right.left.key, r.left.right.right.key) == (35, 45)
+    assert t.inorder() == [20, 30, 35, 40, 45, 50, 60, 70, 80]
+    assert t.search_path(42) == [50, 30, 40, 45]
+    assert t.contains(42) is False
+    assert t.search_path(35) == [50, 30, 40, 35]
+    assert t.contains(35) is True
+    assert t.height() == 3
+    assert t.min() == 20
+    assert len(t) == 9
 
 
-def test_시작_정점이_다르면_순서도_다르다():
-    g = build_graph(6, EDGES)
-    assert dfs(g, 6) == [6, 3, 4, 1, 2, 5]
-    assert bfs_dist(g, 6) == {6: 0, 3: 1, 5: 1, 4: 2, 2: 2, 1: 3}
+def test_중복은_넣지_않는다():
+    t = _build([5, 3, 8])
+    assert t.insert(3) is False
+    assert t.insert(4) is True
+    assert len(t) == 4
+    assert t.inorder() == [3, 4, 5, 8]
 
 
-def test_떨어진_그래프():
-    h = build_graph(5, [(1, 2), (4, 5)])
-    assert count_components(h) == 3
-    assert bfs_dist(h, 1) == {1: 0, 2: 1}
-    assert dfs(h, 3) == [3]
-    assert count_components(build_graph(4, [])) == 4
+def test_빈_트리():
+    t = BST()
+    assert t.height() == -1
+    assert t.inorder() == []
+    assert t.contains(1) is False
+    assert t.search_path(1) == []
+    assert len(t) == 0
+    with pytest.raises(ValueError):
+        t.min()
+    t.insert(7)
+    assert t.height() == 0 and t.min() == 7
+
+
+def test_편향_트리와_균형_트리():
+    assert _build(range(1, 8)).height() == 6
+    assert _build([4, 2, 6, 1, 3, 5, 7]).height() == 2
 
 
 def test_무작위():
-    rng = random.Random(118)
+    rng = random.Random(114)
     for _ in range(60):
-        n = rng.randint(1, 30)
-        m = rng.randint(0, min(60, n * (n - 1) // 2))
-        edges = _rand_edges(rng, n, m)
-        g = build_graph(n, edges)
-        assert g == _ref_graph(n, edges)
-        s = rng.randint(1, n)
-        assert dfs(g, s) == _ref_dfs(g, s)
-        assert bfs_dist(g, s) == _ref_bfs(g, s)
-        comps, seen = 0, set()
-        for v in range(1, n + 1):
-            if v not in seen:
-                comps += 1
-                seen |= set(_ref_bfs(g, v))
-        assert count_components(g) == comps
+        keys = [rng.randint(0, 200) for _ in range(rng.randint(0, 60))]
+        t = _build(keys)
+        _check_bst(t.root)
+        assert t.inorder() == sorted(set(keys))
+        assert len(t) == len(set(keys))
+        for q in range(-1, 202, 7):
+            assert t.contains(q) == (q in set(keys))
+            path = t.search_path(q)
+            if q in set(keys):
+                assert path and path[-1] == q
+        if keys:
+            assert t.min() == min(keys)
 
 
-def test_정점_1000개():
-    rng = random.Random(119)
-    n = 1000
-    edges = [(i, i + 1) for i in range(1, n, 2)] + _rand_edges(rng, n, 1500)
-    g = build_graph(n, edges)
-    assert bfs_dist(g, 1) == _ref_bfs(g, 1)
-    assert count_components(g) >= 1
+def test_만_개를_넣어도_빠르다():
+    rng = random.Random(115)
+    keys = rng.sample(range(10**6), 10_000)
+    t = _build(keys)
+    assert len(t) == 10_000
+    assert t.height() < 60, "무작위로 넣으면 높이가 log n 근처여야 합니다"
