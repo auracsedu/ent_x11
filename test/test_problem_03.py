@@ -20,20 +20,23 @@ def test_리스트_길이를_바꾸는_연산을_쓰지_않는다():
             assert node.id != "deque", "deque를 쓰지 말고 직접 만드세요"
 
 
-def test_모의고사_예시():
-    q = CircularQueue(5)
-    for x in [1, 2, 3, 4]:
+def test_예시():
+    q = CircularQueue(4)
+    for x in ["a", "b", "c"]:
         q.enqueue(x)
-    assert q.a == [1, 2, 3, 4, None]
-    assert [q.dequeue(), q.dequeue(), q.dequeue()] == [1, 2, 3]
-    assert q.a == [None, None, None, 4, None], "dequeue한 칸은 None으로 비웁니다"
-    assert (q.head, q.size) == (3, 1)
-    for x in [5, 6, 7]:
+    assert q.a == ["a", "b", "c", None]
+    assert [q.dequeue(), q.dequeue()] == ["a", "b"]
+    assert q.a == [None, None, "c", None], "dequeue한 칸은 None으로 비웁니다"
+    assert (q.head, q.size) == (2, 1)
+    for x in ["d", "e", "f"]:
         q.enqueue(x)
-    assert q.a == [6, 7, None, 4, 5], "끝 칸 다음은 0번 칸입니다: (head + size) % capacity"
-    assert (q.head, q.size) == (3, 4)
-    assert q.front() == 4
+    assert q.a == ["e", "f", "c", "d"], "끝 칸 다음은 0번 칸입니다: (head + size) % capacity"
+    assert (q.head, q.size) == (2, 4)
+    assert q.front() == "c"
     assert len(q) == 4
+    assert q.is_full()
+    with pytest.raises(IndexError):
+        q.enqueue("g")
 
 
 def test_가득_참과_빔():

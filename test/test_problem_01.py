@@ -5,21 +5,21 @@ import random
 import pytest
 
 import problem_01
-from problem_01 import Stack, is_balanced
+from problem_01 import Stack, to_base
 
 
 def test_push_pop_top():
     s = Stack()
-    s.push(1)
-    s.push(2)
-    s.push(3)
-    assert s.top() == 3, "top()은 맨 위(가장 나중에 넣은 것)를 돌려줘야 합니다"
+    s.push("x")
+    s.push("y")
+    s.push("z")
+    assert s.top() == "z", "top()은 맨 위(가장 나중에 넣은 것)를 돌려줘야 합니다"
     assert len(s) == 3, "top()은 원소를 빼면 안 됩니다"
-    assert s.pop() == 3
-    assert s.pop() == 2
+    assert s.pop() == "z"
+    assert s.pop() == "y"
     assert len(s) == 1
     assert s.is_empty() is False
-    assert s.pop() == 1
+    assert s.pop() == "x"
     assert s.is_empty() is True
     assert len(s) == 0
 
@@ -59,27 +59,40 @@ def test_후입선출_무작위():
             assert s.top() == model[-1]
 
 
-def test_괄호_예시():
-    assert is_balanced("{[()]}") is True
-    assert is_balanced("([)]") is False
-    assert is_balanced("(()") is False
-    assert is_balanced("())") is False
-    assert is_balanced("print(a[0])") is True
+def test_진법_예시():
+    assert to_base(13, 2) == "1101"
+    assert to_base(255, 16) == "FF"
+    assert to_base(100, 8) == "144"
+    assert to_base(0, 2) == "0"
+    assert to_base(7, 10) == "7"
 
 
-def test_괄호_더():
-    assert is_balanced("") is True
-    assert is_balanced("abc") is True
-    assert is_balanced(")(") is False
-    assert is_balanced("{") is False
-    assert is_balanced("}") is False
-    assert is_balanced("((([[[{{{}}}]]])))") is True
-    assert is_balanced("f(x) + g[y] * {z}") is True
-    assert is_balanced("([]{}())") is True
-    assert is_balanced("([]{}()") is False
+def _ref_base(n, b):
+    d = "0123456789ABCDEF"
+    out = ""
+    while True:
+        out = d[n % b] + out
+        n //= b
+        if n == 0:
+            return out
 
 
-def test_is_balanced는_Stack을_쓴다():
-    tree = ast.parse(inspect.getsource(problem_01.is_balanced))
+def test_진법_무작위():
+    rng = random.Random(111)
+    for _ in range(500):
+        n = rng.randint(0, 10**12)
+        b = rng.randint(2, 16)
+        assert to_base(n, b) == _ref_base(n, b), (n, b)
+        assert int(to_base(n, b), b) == n
+
+
+def test_to_base는_Stack을_쓰고_내장_변환을_쓰지_않는다():
+    tree = ast.parse(inspect.getsource(problem_01.to_base))
     names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
-    assert "Stack" in names, "is_balanced 안에서 Stack()을 만들어 쓰세요"
+    assert "Stack" in names, "to_base 안에서 Stack()을 만들어 쓰세요"
+    for bad in ("bin", "hex", "oct", "format"):
+        assert bad not in names, f"{bad}()를 쓰지 말고 나눗셈과 스택으로 만드세요"
+    for node in ast.walk(tree):
+        assert not isinstance(node, ast.JoinedStr) or all(
+            not isinstance(v, ast.FormattedValue) or v.format_spec is None for v in node.values
+        ), "f-string의 진법 서식을 쓰지 마세요"

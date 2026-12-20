@@ -8,13 +8,14 @@ def _count(n):
 
 
 def test_from_array_모양():
-    root = from_array(["A", "B", "C", "D", "E", None, "F", None, None, "G"])
-    assert isinstance(root, Node) and root.key == "A"
-    assert root.left.key == "B" and root.right.key == "C"
-    assert root.right.left is None, "None 칸은 노드가 없는 자리입니다"
-    assert root.right.right.key == "F"
-    assert root.left.right.left.key == "G", "9번 칸은 4번(E)의 왼쪽 자식입니다"
-    assert root.left.right.right is None, "10번 칸은 T의 길이를 넘으므로 노드가 없습니다"
+    root = from_array(["M", "K", "T", "H", None, "P", "W", None, "J"])
+    assert isinstance(root, Node) and root.key == "M"
+    assert root.left.key == "K" and root.right.key == "T"
+    assert root.left.right is None, "None 칸은 노드가 없는 자리입니다"
+    assert root.right.left.key == "P" and root.right.right.key == "W"
+    assert root.left.left.right.key == "J", "8번 칸은 3번(H)의 오른쪽 자식입니다"
+    assert root.left.left.left is None, "7번 칸이 None입니다"
+    assert root.right.left.left is None, "11번 칸은 T의 길이를 넘으므로 노드가 없습니다"
     assert _count(root) == 7
 
 
@@ -33,12 +34,12 @@ def test_교재_예시():
     assert level_order(root) == ["A", "B", "C", "D", "E", "F"]
 
 
-def test_모의고사_트리():
-    root = from_array(["A", "B", "C", "D", "E", None, "F", None, None, "G"])
-    assert preorder(root) == ["A", "B", "D", "E", "G", "C", "F"]
-    assert inorder(root) == ["D", "B", "G", "E", "A", "C", "F"]
-    assert postorder(root) == ["D", "G", "E", "B", "F", "C", "A"]
-    assert level_order(root) == ["A", "B", "C", "D", "E", "F", "G"]
+def test_빈칸_있는_트리():
+    root = from_array(["M", "K", "T", "H", None, "P", "W", None, "J"])
+    assert preorder(root) == ["M", "K", "H", "J", "T", "P", "W"]
+    assert inorder(root) == ["H", "J", "K", "M", "P", "T", "W"]
+    assert postorder(root) == ["J", "H", "K", "P", "W", "T", "M"]
+    assert level_order(root) == ["M", "K", "T", "H", "P", "W", "J"]
 
 
 def test_직접_만든_트리도_순회한다():

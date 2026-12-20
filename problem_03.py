@@ -21,17 +21,17 @@
       self.a 에 쓰지 않습니다. (테스트가 확인합니다)
     - dequeue 한 칸은 None 으로 비웁니다.
 
-예시 (11주차 모의고사 1-(3)과 같습니다)
-    q = CircularQueue(5)
-    for x in [1, 2, 3, 4]: q.enqueue(x)
-    q.a                 -> [1, 2, 3, 4, None]
-    q.dequeue(), q.dequeue(), q.dequeue()   -> 1, 2, 3
-    q.a                 -> [None, None, None, 4, None]      head = 3, size = 1
-    for x in [5, 6, 7]: q.enqueue(x)
-    q.a                 -> [6, 7, None, 4, 5]               head = 3, size = 4
-    q.front()           -> 4
-    q.enqueue(8); q.is_full()   -> True
-    q.enqueue(9)        -> IndexError
+예시
+    q = CircularQueue(4)
+    for x in ["a", "b", "c"]: q.enqueue(x)
+    q.a                 -> ["a", "b", "c", None]
+    q.dequeue(), q.dequeue()   -> "a", "b"
+    q.a                 -> [None, None, "c", None]          head = 2, size = 1
+    for x in ["d", "e", "f"]: q.enqueue(x)
+    q.a                 -> ["e", "f", "c", "d"]             head = 2, size = 4
+    q.front()           -> "c"
+    q.is_full()         -> True
+    q.enqueue("g")      -> IndexError
 
 생각하는 법
     맨 뒤 다음 빈칸은 (head + size) % capacity 번 칸입니다.

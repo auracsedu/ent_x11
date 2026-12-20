@@ -32,18 +32,19 @@ def test_정렬_함수를_쓰지_않는다():
             assert not (isinstance(f, ast.Attribute) and f.attr == "sort"), "inorder는 .sort() 없이 중위 순회로 만드세요"
 
 
-def test_모의고사_예시():
-    t = _build([50, 30, 70, 20, 40, 60, 80, 35, 45])
+def test_예시():
+    t = _build([41, 22, 63, 15, 30, 70, 67, 12, 26])
     r = t.root
-    assert (r.key, r.left.key, r.right.key) == (50, 30, 70)
-    assert (r.left.right.left.key, r.left.right.right.key) == (35, 45)
-    assert t.inorder() == [20, 30, 35, 40, 45, 50, 60, 70, 80]
-    assert t.search_path(42) == [50, 30, 40, 45]
-    assert t.contains(42) is False
-    assert t.search_path(35) == [50, 30, 40, 35]
-    assert t.contains(35) is True
+    assert (r.key, r.left.key, r.right.key) == (41, 22, 63)
+    assert (r.left.right.left.key, r.right.right.left.key) == (26, 67)
+    assert t.inorder() == [12, 15, 22, 26, 30, 41, 63, 67, 70]
+    assert t.search_path(28) == [41, 22, 30, 26]
+    assert t.contains(28) is False
+    assert t.search_path(67) == [41, 63, 70, 67]
+    assert t.contains(67) is True
     assert t.height() == 3
-    assert t.min() == 20
+    assert t.min() == 12
+    assert t.insert(30) is False
     assert len(t) == 9
 
 
@@ -69,8 +70,8 @@ def test_빈_트리():
 
 
 def test_편향_트리와_균형_트리():
-    assert _build(range(1, 8)).height() == 6
-    assert _build([4, 2, 6, 1, 3, 5, 7]).height() == 2
+    assert _build(range(10, 0, -1)).height() == 9
+    assert _build([8, 4, 12, 2, 6, 10, 14, 1]).height() == 3
 
 
 def test_무작위():

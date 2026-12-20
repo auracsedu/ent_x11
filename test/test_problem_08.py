@@ -23,13 +23,13 @@ def test_heapq와_정렬을_쓰지_않는다():
             assert not (isinstance(f, ast.Attribute) and f.attr == "sort"), ".sort()를 쓰지 마세요"
 
 
-def test_모의고사_예시():
+def test_예시():
     h = MaxHeap()
-    h.a = [50, 32, 45, 12, 28, 40, 9]
-    h.push(48)
-    assert h.a == [50, 48, 45, 32, 28, 40, 9, 12]
-    assert h.pop() == 50
-    assert h.a == [48, 32, 45, 12, 28, 40, 9]
+    h.a = [90, 70, 80, 30, 60, 75, 20]
+    h.push(72)
+    assert h.a == [90, 72, 80, 70, 60, 75, 20, 30]
+    assert h.pop() == 90
+    assert h.a == [80, 72, 75, 70, 60, 30, 20]
 
 
 def test_교재_예시():

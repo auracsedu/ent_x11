@@ -26,11 +26,11 @@
     postorder(root)     -> ["D", "E", "B", "F", "C", "A"]
     level_order(root)   -> ["A", "B", "C", "D", "E", "F"]
 
-    (11주차 모의고사 2번의 트리)
-    root = from_array(["A", "B", "C", "D", "E", None, "F", None, None, "G"])
-    root.right.left     -> None            # 5번 칸이 None
-    root.left.right.left.key   -> "G"      # 9번 = 4번(E)의 왼쪽 자식
-    inorder(root)       -> ["D", "B", "G", "E", "A", "C", "F"]
+    (빈칸이 있는 트리)
+    root = from_array(["M", "K", "T", "H", None, "P", "W", None, "J"])
+    root.left.right     -> None            # 4번 칸이 None
+    root.left.left.right.key   -> "J"      # 8번 = 3번(H)의 오른쪽 자식
+    inorder(root)       -> ["H", "J", "K", "M", "P", "T", "W"]
 
 생각하는 법
     - from_array 는 "i번 칸으로 노드를 만드는 함수" build(i) 를 안에 하나 두면 쉽습니다.

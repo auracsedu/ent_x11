@@ -8,7 +8,7 @@ import pytest
 import problem_10
 from problem_10 import Graph, from_edges
 
-EDGES = [(1, 4), (1, 2), (2, 5), (4, 3), (4, 5), (3, 6), (5, 6)]
+EDGES = [(2, 5), (1, 3), (3, 5), (1, 2), (5, 6), (6, 7), (4, 6)]
 
 
 def _ref_adj(n, edges):
@@ -103,27 +103,28 @@ def test_이웃_리스트는_새_리스트():
     assert len(g) == 3
 
 
-def test_모의고사_예시():
-    g = from_edges(6, EDGES)
+def test_예시():
+    g = from_edges(7, EDGES)
     assert isinstance(g, Graph)
-    assert (len(g), g.edge_count()) == (6, 7)
-    assert g.neighbors(4) == [1, 3, 5]
-    assert g.degree(5) == 3
-    assert g.has_edge(2, 1) and not g.has_edge(1, 6)
-    assert g.dfs(1) == [1, 2, 5, 4, 3, 6]
-    assert g.bfs_dist(1) == {1: 0, 2: 1, 4: 1, 5: 2, 3: 2, 6: 3}
+    assert (len(g), g.edge_count()) == (7, 7)
+    assert g.neighbors(5) == [2, 3, 6]
+    assert g.degree(6) == 3
+    assert g.has_edge(5, 3) and not g.has_edge(1, 5)
+    assert g.dfs(1) == [1, 2, 5, 3, 6, 4, 7]
+    assert g.bfs_dist(1) == {1: 0, 2: 1, 3: 1, 5: 2, 6: 3, 4: 4, 7: 4}
     assert g.count_components() == 1
-    assert g.dfs(6) == [6, 3, 4, 1, 2, 5]
+    assert g.dfs(7) == [7, 6, 4, 5, 2, 1, 3]
 
-    g.remove_edge(3, 4)
-    assert g.neighbors(4) == [1, 5] and g.neighbors(3) == [6]
+    g.remove_edge(6, 5)
+    assert g.neighbors(6) == [4, 7] and g.neighbors(5) == [2, 3]
     assert g.edge_count() == 6
-    with pytest.raises(KeyError):
-        g.remove_edge(3, 4)
-    with pytest.raises(KeyError):
-        g.add_edge(1, 7)
-    g.add_vertex(7)
     assert g.count_components() == 2
+    with pytest.raises(KeyError):
+        g.remove_edge(5, 6)
+    with pytest.raises(KeyError):
+        g.add_edge(1, 8)
+    g.add_vertex(8)
+    assert g.count_components() == 3
 
 
 def test_from_edges는_ADT_연산만_쓴다():

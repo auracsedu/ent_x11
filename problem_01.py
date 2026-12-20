@@ -1,7 +1,7 @@
 """
-문제 1. 스택 만들기와 괄호 검사 (Stack, is_balanced)
+문제 1. 스택 만들기와 진법 변환 (Stack, to_base)
 
-교재 1장의 스택 ADT 명세를 그대로 class 로 구현하고, 그 스택으로 괄호 검사를 합니다.
+교재 1장의 스택 ADT 명세를 그대로 class 로 구현하고, 그 스택으로 진법 변환을 합니다.
 
 (1) class Stack
     | 연산        | 하는 일                                     | 사전조건        |
@@ -17,33 +17,40 @@
     - 원소는 파이썬 리스트 하나에 담고, 리스트의 "끝"을 맨 위로 씁니다.
       그래야 push, pop 이 모두 O(1) 입니다. (리스트 앞에서 넣고 빼면 O(n))
 
-(2) is_balanced(s)
-    문자열 s 의 괄호 ( ) [ ] { } 가 짝이 맞으면 True, 아니면 False 를 돌려줍니다.
-    괄호가 아닌 문자는 무시합니다. 반드시 위에서 만든 Stack 을 씁니다.
+(2) to_base(n, b)
+    0 이상의 정수 n 을 b 진법(2 ≤ b ≤ 16)으로 나타낸 문자열을 돌려줍니다.
+    10 ~ 15 는 "A" ~ "F" 로 씁니다. 반드시 위에서 만든 Stack 을 씁니다.
+    bin(), hex(), format() 같은 내장 변환은 쓰지 않습니다.
 
 예시
     s = Stack()
-    s.push(1); s.push(2); s.push(3)
-    s.top()        -> 3
-    s.pop()        -> 3
+    s.push("x"); s.push("y"); s.push("z")
+    s.top()        -> "z"
+    s.pop()        -> "z"
     len(s)         -> 2
     s.is_empty()   -> False
     Stack().pop()  -> IndexError
 
-    is_balanced("{[()]}")        -> True
-    is_balanced("([)]")          -> False   # ) 를 읽을 때 맨 위가 [ 라서
-    is_balanced("(()")           -> False   # 다 읽어도 ( 가 남아서
-    is_balanced("())")           -> False   # ) 를 읽을 때 스택이 비어 있어서
-    is_balanced("print(a[0])")   -> True    # 괄호가 아닌 문자는 무시
+    to_base(13, 2)     -> "1101"
+    to_base(255, 16)   -> "FF"
+    to_base(100, 8)    -> "144"
+    to_base(0, 2)      -> "0"
 
 생각하는 법
-    여는 괄호는 push, 닫는 괄호를 만나면 pop 해서 짝이 맞는지 봅니다.
-    "가장 나중에 연 괄호가 가장 먼저 닫혀야 한다" 가 바로 후입선출(LIFO) 입니다.
-    틀리는 경우는 세 가지뿐입니다.
-        ① 닫는 괄호인데 스택이 비었다   ② 꺼낸 것이 짝이 아니다   ③ 다 읽었는데 남았다
+    n 을 b 로 계속 나누면 나머지가 "낮은 자리부터" 나옵니다. 그런데 글자는
+    "높은 자리부터" 써야 하므로, 나온 순서를 뒤집어야 합니다.
+    나머지를 차례로 push 하고, 다 나눈 뒤 pop 하면서 이어 붙이면 저절로 뒤집힙니다.
+    이것이 후입선출(LIFO) 의 쓰임입니다.
+
+        13 ÷ 2 = 6 … 1   push 1
+         6 ÷ 2 = 3 … 0   push 0
+         3 ÷ 2 = 1 … 1   push 1
+         1 ÷ 2 = 0 … 1   push 1      스택(아래→위) : 1 0 1 1
+        pop 하며 이어 붙이기 -> "1101"
 
 힌트
-    - 짝은 딕셔너리로 적어 두면 편합니다: pairs = {")": "(", "]": "[", "}": "{"}
+    - 자리 글자는 digits = "0123456789ABCDEF" 에서 digits[나머지] 로 꺼냅니다.
+    - n 이 0 이면 나눗셈을 한 번도 안 하게 되니 따로 처리합니다.
     - is_empty() 는 len(self.items) == 0 한 줄이면 됩니다.
 """
 
@@ -68,5 +75,5 @@ class Stack:
         raise NotImplementedError
 
 
-def is_balanced(s: str) -> bool:
+def to_base(n: int, b: int) -> str:
     raise NotImplementedError

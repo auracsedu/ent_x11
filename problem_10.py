@@ -38,23 +38,24 @@
     정점 1 ~ n 과 간선 목록 edges 로 Graph 를 만들어 돌려줍니다.
     Graph 의 연산(add_vertex, add_edge)만 써서 만드세요. 이것이 "ADT 를 쓰는 쪽" 입니다.
 
-예시 (11주차 모의고사 5번의 그래프)
-    g = from_edges(6, [(1, 4), (1, 2), (2, 5), (4, 3), (4, 5), (3, 6), (5, 6)])
-    len(g), g.edge_count()   -> (6, 7)
-    g.neighbors(4)           -> [1, 3, 5]
-    g.degree(5)              -> 3
-    g.has_edge(2, 1)         -> True
-    g.has_edge(1, 6)         -> False
-    g.dfs(1)                 -> [1, 2, 5, 4, 3, 6]
-    g.bfs_dist(1)            -> {1: 0, 2: 1, 4: 1, 5: 2, 3: 2, 6: 3}
+예시
+    g = from_edges(7, [(2, 5), (1, 3), (3, 5), (1, 2), (5, 6), (6, 7), (4, 6)])
+    len(g), g.edge_count()   -> (7, 7)
+    g.neighbors(5)           -> [2, 3, 6]
+    g.degree(6)              -> 3
+    g.has_edge(5, 3)         -> True
+    g.has_edge(1, 5)         -> False
+    g.dfs(1)                 -> [1, 2, 5, 3, 6, 4, 7]
+    g.bfs_dist(1)            -> {1: 0, 2: 1, 3: 1, 5: 2, 6: 3, 4: 4, 7: 4}
     g.count_components()     -> 1
 
-    g.remove_edge(3, 4)
-    g.neighbors(4)           -> [1, 5]
-    g.remove_edge(3, 4)      -> KeyError       # 이미 없는 간선
-    g.add_edge(1, 7)         -> KeyError       # 7 은 없는 정점
-    g.add_vertex(7)
-    g.count_components()     -> 2              # 7 혼자 한 덩어리
+    g.remove_edge(6, 5)
+    g.neighbors(6)           -> [4, 7]
+    g.count_components()     -> 2              # {1, 2, 3, 5} 와 {4, 6, 7}
+    g.remove_edge(5, 6)      -> KeyError       # 이미 없는 간선
+    g.add_edge(1, 8)         -> KeyError       # 8 은 없는 정점
+    g.add_vertex(8)
+    g.count_components()     -> 3              # 8 혼자 한 덩어리
 
 힌트
     - 간선 수는 모든 정점의 차수를 더해 2 로 나누면 됩니다. (간선 하나가 두 번 세어짐)
